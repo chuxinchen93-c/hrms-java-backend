@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ccx58.hrsys_ssm.dao.PerformanceDao">
+
+    <resultMap id="perfMap" type="com.ccx58.hrsys_ssm.entity.Performance">
+        <id column="id" property="id"/>
+        <result column="emp_id" property="empId"/>
+        <result column="cycle_type" property="cycleType"/>
+        <result column="cycle" property="cycle"/>
+        <result column="score" property="score"/>
+        <result column="grade" property="grade"/>
+        <result column="comment" property="comment"/>
+        <result column="assessor" property="assessor"/>
+        <association property="emp" javaType="com.ccx58.hrsys_ssm.entity.Employee">
+            <id column="emp_id" property="id"/>
+            <result column="emp_number" property="number"/>
+            <result column="emp_name" property="name"/>
+            <association property="dep" javaType="com.ccx58.hrsys_ssm.entity.Department">
+                <result column="dep_name" property="name"/>
+            </association>
+        </association>
+    </resultMap>
+
+    <sql id="perfColumns">
+        p.id, p.emp_id, p.cycle_type, p.cycle, p.score, p.grade, p.comment, p.assessor,
+        e.name AS emp_name, e.number AS emp_number, d.name AS dep_name
+    </sql>
+
+    <select id="search" resultMap="perfMap">
+        SELECT <include refid="perfColumns"/>
+        FROM performance p
+        LEFT JOIN employee e ON p.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        <where>
+            <if test="empId != null">AND p.emp_id = #{empId}</if>
+            <if test="cycleType != null and cycleType != ''">AND p.cycle_type = #{cycleType}</if>
+            <if test="grade != null and grade != ''">AND p.grade = #{grade}</if>
+            <if test="empName != null and empName != ''">AND (e.name LIKE CONCAT('%', #{empName}, '%') OR e.number LIKE CONCAT('%', #{empName}, '%'))</if>
+        </where>
+        ORDER BY p.cycle DESC, p.id DESC
+    </select>
+
+    <select id="searchById" resultMap="perfMap">
+        SELECT <include refid="perfColumns"/>
+        FROM performance p
+        LEFT JOIN employee e ON p.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO performance(emp_id, cycle_type, cycle, score, grade, comment, assessor, create_time, modify_time)
+        VALUES(#{empId}, #{cycleType}, #{cycle}, #{score}, #{grade}, #{comment}, #{assessor}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE performance
+        SET emp_id = #{empId}, cycle_type = #{cycleType}, cycle = #{cycle}, score = #{score},
+            grade = #{grade}, comment = #{comment}, assessor = #{assessor}, modify_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM performance WHERE id = #{id}
+    </delete>
+
+</mapper>

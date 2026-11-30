@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ccx58.hrsys_ssm.dao.PermissionDao">
+
+    <sql id="baseColumns">
+        select p.id, p.code, p.name, p.group_code, p.group_name, p.description, p.status,
+               (select count(*) from m_role_permission rp where rp.p_id = p.id) role_count
+        from permission p
+    </sql>
+
+    <select id="search" resultType="Permission">
+        <include refid="baseColumns"/>
+        order by p.id
+    </select>
+
+    <select id="searchById" resultType="Permission">
+        <include refid="baseColumns"/>
+        where p.id = #{id}
+    </select>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        insert into permission(code, name, group_code, group_name, description, status)
+        values(#{code}, #{name}, #{groupCode}, #{groupName}, #{description}, #{status})
+    </insert>
+
+    <update id="update">
+        update permission
+        <set>
+            code = #{code},
+            name = #{name},
+            group_code = #{groupCode},
+            group_name = #{groupName},
+            description = #{description},
+            status = #{status}
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="delete">
+        delete from permission where id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ccx58.hrsys_ssm.dao.SalaryDao">
+
+    <resultMap id="salMap" type="com.ccx58.hrsys_ssm.entity.Salary">
+        <id column="id" property="id"/>
+        <result column="emp_id" property="empId"/>
+        <result column="salary_month" property="salaryMonth"/>
+        <result column="base" property="base"/>
+        <result column="perf_bonus" property="perfBonus"/>
+        <result column="allowance" property="allowance"/>
+        <result column="social" property="social"/>
+        <result column="tax" property="tax"/>
+        <result column="gross" property="gross"/>
+        <result column="net" property="net"/>
+        <association property="emp" javaType="com.ccx58.hrsys_ssm.entity.Employee">
+            <id column="emp_id" property="id"/>
+            <result column="emp_number" property="number"/>
+            <result column="emp_name" property="name"/>
+            <association property="dep" javaType="com.ccx58.hrsys_ssm.entity.Department">
+                <result column="dep_name" property="name"/>
+            </association>
+        </association>
+    </resultMap>
+
+    <sql id="salColumns">
+        s.id, s.emp_id, s.salary_month, s.base, s.perf_bonus, s.allowance, s.social, s.tax, s.gross, s.net,
+        e.name AS emp_name, e.number AS emp_number, d.name AS dep_name
+    </sql>
+
+    <select id="search" resultMap="salMap">
+        SELECT <include refid="salColumns"/>
+        FROM salary s
+        LEFT JOIN employee e ON s.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        <where>
+            <if test="empId != null">AND s.emp_id = #{empId}</if>
+            <if test="depId != null">AND e.dep_id = #{depId}</if>
+            <if test="salaryMonth != null and salaryMonth != ''">AND s.salary_month = #{salaryMonth}</if>
+            <if test="empName != null and empName != ''">AND (e.name LIKE CONCAT('%', #{empName}, '%') OR e.number LIKE CONCAT('%', #{empName}, '%'))</if>
+        </where>
+        ORDER BY s.salary_month DESC, s.id DESC
+    </select>
+
+    <select id="searchById" resultMap="salMap">
+        SELECT <include refid="salColumns"/>
+        FROM salary s
+        LEFT JOIN employee e ON s.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        WHERE s.id = #{id}
+    </select>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO salary(emp_id, salary_month, base, perf_bonus, allowance, social, tax, gross, net, create_time, modify_time)
+        VALUES(#{empId}, #{salaryMonth}, #{base}, #{perfBonus}, #{allowance}, #{social}, #{tax}, #{gross}, #{net}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE salary
+        SET emp_id = #{empId}, salary_month = #{salaryMonth}, base = #{base}, perf_bonus = #{perfBonus},
+            allowance = #{allowance}, social = #{social}, tax = #{tax}, gross = #{gross}, net = #{net},
+            modify_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM salary WHERE id = #{id}
+    </delete>
+
+</mapper>

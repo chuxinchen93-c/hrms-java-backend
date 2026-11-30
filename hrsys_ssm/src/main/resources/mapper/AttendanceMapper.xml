@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ccx58.hrsys_ssm.dao.AttendanceDao">
+
+    <!-- 结果映射：考勤记录 + 关联员工 + 部门 -->
+    <resultMap id="attMap" type="com.ccx58.hrsys_ssm.entity.Attendance">
+        <id column="id" property="id"/>
+        <result column="emp_id" property="empId"/>
+        <result column="attend_date" property="attendDate"/>
+        <result column="check_in" property="checkIn"/>
+        <result column="check_out" property="checkOut"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+        <result column="approver" property="approver"/>
+        <association property="emp" javaType="com.ccx58.hrsys_ssm.entity.Employee">
+            <id column="emp_id" property="id"/>
+            <result column="emp_number" property="number"/>
+            <result column="emp_name" property="name"/>
+            <result column="emp_gender" property="gender"/>
+            <association property="dep" javaType="com.ccx58.hrsys_ssm.entity.Department">
+                <result column="dep_name" property="name"/>
+            </association>
+        </association>
+    </resultMap>
+
+    <!-- 条件查询考勤记录，连表带出员工与部门名称 -->
+    <select id="search" resultMap="attMap">
+        SELECT a.*, e.name AS emp_name, e.number AS emp_number, e.gender AS emp_gender, d.name AS dep_name
+        FROM attendance a
+        LEFT JOIN employee e ON a.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        <where>
+            <if test="empId != null">
+                AND a.emp_id = #{empId}
+            </if>
+            <if test="attendDate != null and attendDate != ''">
+                AND a.attend_date = #{attendDate}
+            </if>
+            <if test="status != null and status != ''">
+                AND a.status = #{status}
+            </if>
+            <if test="empName != null and empName != ''">
+                AND e.name LIKE CONCAT('%', #{empName}, '%')
+            </if>
+        </where>
+        ORDER BY a.attend_date DESC, a.id DESC
+    </select>
+
+    <!-- 根据id查询考勤记录 -->
+    <select id="searchById" resultMap="attMap">
+        SELECT a.*, e.name AS emp_name, e.number AS emp_number, e.gender AS emp_gender, d.name AS dep_name
+        FROM attendance a
+        LEFT JOIN employee e ON a.emp_id = e.id
+        LEFT JOIN department d ON e.dep_id = d.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 新增考勤记录 -->
+    <insert id="add">
+        INSERT INTO attendance(emp_id, attend_date, check_in, check_out, status, remark, approver, create_time, modify_time)
+        VALUES(#{empId}, #{attendDate}, #{checkIn}, #{checkOut}, #{status}, #{remark}, #{approver}, NOW(), NOW())
+    </insert>
+
+    <!-- 修改考勤记录 -->
+    <update id="update">
+        UPDATE attendance
+        SET emp_id = #{empId},
+            attend_date = #{attendDate},
+            check_in = #{checkIn},
+            check_out = #{checkOut},
+            status = #{status},
+            remark = #{remark},
+            approver = #{approver},
+            modify_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除考勤记录 -->
+    <delete id="delete">
+        DELETE FROM attendance WHERE id = #{id}
+    </delete>
+
+</mapper>

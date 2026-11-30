@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ccx58.hrsys_ssm.dao.RoleDao">
+
+    <resultMap id="roleMap" type="Role">
+        <id column="id" property="id"/>
+        <result column="code" property="code"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="icon" property="icon"/>
+        <result column="data_scope" property="dataScope"/>
+        <collection property="permissions" ofType="Permission">
+            <id column="p_id" property="id"/>
+            <result column="p_code" property="code"/>
+            <result column="p_name" property="name"/>
+            <result column="p_group_code" property="groupCode"/>
+            <result column="p_group_name" property="groupName"/>
+        </collection>
+    </resultMap>
+
+    <select id="search" resultMap="roleMap">
+        select r.id, r.code, r.name, r.description, r.icon, r.data_scope,
+               p.id p_id, p.code p_code, p.name p_name, p.group_code p_group_code, p.group_name p_group_name
+        from role r
+        left join m_role_permission rp on r.id = rp.r_id
+        left join permission p on rp.p_id = p.id
+    </select>
+
+    <select id="searchById" resultMap="roleMap">
+        select r.id, r.code, r.name, r.description, r.icon, r.data_scope,
+               p.id p_id, p.code p_code, p.name p_name, p.group_code p_group_code, p.group_name p_group_name
+        from role r
+        left join m_role_permission rp on r.id = rp.r_id
+        left join permission p on rp.p_id = p.id
+        where r.id = #{id}
+    </select>
+
+    <insert id="add">
+        insert into role(code, name, description, icon, data_scope)
+        values(#{code}, #{name}, #{description}, #{icon}, #{dataScope})
+    </insert>
+
+    <update id="update">
+        update role
+        <set>
+            code = #{code},
+            name = #{name},
+            description = #{description},
+            icon = #{icon},
+            data_scope = #{dataScope}
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="delete">
+        delete from role where id = #{id}
+    </delete>
+
+    <delete id="deleteRolePermissions">
+        delete from m_role_permission where r_id = #{rId}
+    </delete>
+
+    <insert id="insertRolePermission">
+        insert into m_role_permission(r_id, p_id) values(#{rId}, #{pId})
+    </insert>
+
+</mapper>

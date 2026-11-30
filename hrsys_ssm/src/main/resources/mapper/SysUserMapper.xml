@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ccx58.hrsys_ssm.dao.SysUserDao">
+
+    <resultMap id="userMap" type="SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="emp_id" property="empId"/>
+        <result column="emp_name" property="empName"/>
+        <result column="emp_email" property="empEmail"/>
+        <result column="emp_phone" property="empPhone"/>
+        <result column="gender" property="gender"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="status" property="status"/>
+        <result column="login_expire" property="loginExpire"/>
+        <result column="remark" property="remark"/>
+        <result column="last_login" property="lastLogin"/>
+        <result column="avatar" property="avatar"/>
+        <collection property="roles" ofType="Role">
+            <id column="r_id" property="id"/>
+            <result column="r_code" property="code"/>
+            <result column="r_name" property="name"/>
+        </collection>
+    </resultMap>
+
+    <sql id="userColumns">
+        u.id, u.username, u.password, u.real_name, u.email, u.phone, u.emp_id,
+        e.name emp_name, e.email emp_email, e.phone emp_phone, e.gender gender,
+        u.dept_id, d.name dept_name, u.status, u.login_expire, u.remark, u.last_login, u.avatar,
+        r.id r_id, r.code r_code, r.name r_name
+    </sql>
+
+    <select id="search" resultMap="userMap">
+        select <include refid="userColumns"/>
+        from user u
+        left join employee e on u.emp_id = e.id
+        left join department d on d.id = COALESCE(e.dep_id, u.dept_id)
+        left join m_user_role ur on u.id = ur.u_id
+        left join role r on ur.r_id = r.id
+    </select>
+
+    <select id="searchById" resultMap="userMap">
+        select <include refid="userColumns"/>
+        from user u
+        left join employee e on u.emp_id = e.id
+        left join department d on d.id = COALESCE(e.dep_id, u.dept_id)
+        left join m_user_role ur on u.id = ur.u_id
+        left join role r on ur.r_id = r.id
+        where u.id = #{id}
+    </select>
+
+    <select id="searchByUsername" resultMap="userMap">
+        select <include refid="userColumns"/>
+        from user u
+        left join employee e on u.emp_id = e.id
+        left join department d on d.id = COALESCE(e.dep_id, u.dept_id)
+        left join m_user_role ur on u.id = ur.u_id
+        left join role r on ur.r_id = r.id
+        where u.username = #{username} OR u.email = #{username} OR u.phone = #{username}
+    </select>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        insert into user(username, password, real_name, email, phone, dept_id, status, login_expire, remark, last_login)
+        values(#{username}, #{password}, #{realName}, #{email}, #{phone}, #{deptId}, #{status}, #{loginExpire}, #{remark}, #{lastLogin})
+    </insert>
+
+    <update id="update">
+        update user
+        <set>
+            username = #{username},
+            real_name = #{realName},
+            email = #{email},
+            phone = #{phone},
+            dept_id = #{deptId},
+            status = #{status},
+            login_expire = #{loginExpire},
+            remark = #{remark},
+            last_login = #{lastLogin},
+            <if test="avatar != null">
+                avatar = #{avatar},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="delete">
+        delete from user where id = #{id}
+    </delete>
+
+    <delete id="deleteUserRoles">
+        delete from m_user_role where u_id = #{uId}
+    </delete>
+
+    <insert id="insertUserRole">
+        insert into m_user_role(u_id, r_id) values(#{uId}, #{rId})
+    </insert>
+
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ccx58.hrsys_ssm.dao.EmployeeDao">
+
+    <!-- 结果映射：员工 + 关联部门 -->
+    <resultMap id="empMap" type="com.ccx58.hrsys_ssm.entity.Employee">
+        <id column="id" property="id"/>
+        <result column="number" property="number"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="dep_id" property="depId"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="status" property="status"/>
+        <result column="entry_date" property="entryDate"/>
+        <association property="dep" javaType="com.ccx58.hrsys_ssm.entity.Department">
+            <id column="dep_id" property="id"/>
+            <result column="dep_name" property="name"/>
+        </association>
+    </resultMap>
+
+    <!-- 条件查询员工列表，连表带出部门名称 -->
+    <select id="search" resultMap="empMap">
+        SELECT e.*, d.name AS dep_name
+        FROM employee e
+        LEFT JOIN department d ON e.dep_id = d.id
+        <where>
+            <if test="name != null and name != ''">
+                AND (e.name LIKE CONCAT('%', #{name}, '%') OR e.number LIKE CONCAT('%', #{name}, '%'))
+            </if>
+            <if test="gender != null and gender != ''">
+                AND e.gender = #{gender}
+            </if>
+            <if test="age != null">
+                AND e.age = #{age}
+            </if>
+            <if test="depId != null">
+                AND e.dep_id = #{depId}
+            </if>
+            <if test="status != null and status != ''">
+                AND e.status = #{status}
+            </if>
+        </where>
+        ORDER BY e.number
+    </select>
+
+    <!-- 根据id查询员工，连表带出部门名称 -->
+    <select id="searchById" resultMap="empMap">
+        SELECT e.*, d.name AS dep_name
+        FROM employee e
+        LEFT JOIN department d ON e.dep_id = d.id
+        WHERE e.id = #{id}
+    </select>
+
+    <!-- 新增员工 -->
+    <insert id="add">
+        INSERT INTO employee(number, name, gender, age, dep_id, phone, email, status, entry_date)
+        VALUES(#{number}, #{name}, #{gender}, #{age}, #{dep.id}, #{phone}, #{email}, #{status}, #{entryDate})
+    </insert>
+
+    <!-- 修改员工 -->
+    <update id="update">
+        UPDATE employee
+        SET number = #{number},
+            name = #{name},
+            gender = #{gender},
+            age = #{age},
+            dep_id = #{dep.id},
+            phone = #{phone},
+            email = #{email},
+            status = #{status},
+            entry_date = #{entryDate}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除员工 -->
+    <delete id="delete">
+        DELETE FROM employee WHERE id = #{id}
+    </delete>
+
+</mapper>
